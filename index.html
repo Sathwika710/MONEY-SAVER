@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneySaver - Personal Finance Tracker</title>
+    <meta name="description" content="A premium personal finance tracker dashboard to save money and monitor expenses.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar or Topbar Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-wallet"></i></div>
+                <div class="logo-text">
+                    <h1>MoneySaver</h1>
+                    <p class="subtitle">Smart Finance Assistant</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="add-transaction-btn" class="btn btn-primary">
+                    <i class="fa-solid fa-plus"></i> Add Transaction
+                </button>
+            </div>
+        </header>
+
+        <!-- KPI Scorecard Section -->
+        <section class="kpi-section" aria-label="Financial Summary KPIs">
+            <div class="kpi-card balance-card">
+                <div class="kpi-content">
+                    <span class="kpi-label">Current Balance</span>
+                    <span id="kpi-balance" class="kpi-value">₹0.00</span>
+                    <span class="kpi-trend"><i class="fa-solid fa-chart-line"></i> Total Net Worth</span>
+                </div>
+                <div class="kpi-icon-wrapper"><i class="fa-solid fa-scale-balanced"></i></div>
+            </div>
+            
+            <div class="kpi-card income-card">
+                <div class="kpi-content">
+                    <span class="kpi-label">Total Income</span>
+                    <span id="kpi-income" class="kpi-value">₹0.00</span>
+                    <span class="kpi-trend text-success"><i class="fa-solid fa-arrow-trend-up"></i> Total Inflow</span>
+                </div>
+                <div class="kpi-icon-wrapper"><i class="fa-solid fa-circle-arrow-down"></i></div>
+            </div>
+
+            <div class="kpi-card expense-card">
+                <div class="kpi-content">
+                    <span class="kpi-label">Total Expenses</span>
+                    <span id="kpi-expense" class="kpi-value">₹0.00</span>
+                    <span class="kpi-trend text-danger"><i class="fa-solid fa-arrow-trend-down"></i> Total Outflow</span>
+                </div>
+                <div class="kpi-icon-wrapper"><i class="fa-solid fa-circle-arrow-up"></i></div>
+            </div>
+
+            <div class="kpi-card savings-card">
+                <div class="kpi-content">
+                    <span class="kpi-label">Savings Rate</span>
+                    <span id="kpi-savings-rate" class="kpi-value">0%</span>
+                    <div class="savings-progress-bar-container">
+                        <div id="savings-progress-bar" class="savings-progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="kpi-icon-wrapper"><i class="fa-solid fa-percent"></i></div>
+        </section>
+
+        <!-- Accounts & Goals Grid Section -->
+        <section class="dashboard-grid">
+            <!-- Accounts Column -->
+            <div class="column-card accounts-column">
+                <div class="column-header">
+                    <h2><i class="fa-solid fa-wallet"></i> My Accounts</h2>
+                    <button id="add-account-btn" class="btn btn-secondary btn-sm">
+                        <i class="fa-solid fa-plus"></i> Add Account
+                    </button>
+                </div>
+                <div class="accounts-list" id="accounts-list">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Savings Goals Column -->
+            <div class="column-card goals-column">
+                <div class="column-header">
+                    <h2><i class="fa-solid fa-bullseye"></i> Savings Goals</h2>
+                    <button id="add-goal-btn" class="btn btn-secondary btn-sm">
+                        <i class="fa-solid fa-plus"></i> Add Goal
+                    </button>
+                </div>
+                <div class="goals-list" id="goals-list">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Grid Section -->
+        <section class="charts-section" aria-label="Financial Analytics Charts">
+            <div class="chart-card trend-chart-card">
+                <h3 class="chart-title">Income vs Expense Trend</h3>
+                <div class="chart-wrapper">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card category-chart-card">
+                <h3 class="chart-title">Expenses by Category</h3>
+                <div class="chart-wrapper">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transactions Section -->
+        <main class="transactions-section">
+            <div class="section-header">
+                <h2>Transactions History</h2>
+                <div class="controls-wrapper">
+                    <!-- Search -->
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="search-input" placeholder="Search transactions...">
+                    </div>
+
+                    <!-- Account Filter -->
+                    <div class="select-wrapper">
+                        <select id="filter-account">
+                            <option value="all">All Accounts</option>
+                        </select>
+                    </div>
+
+                    <!-- Type Filter -->
+                    <div class="select-wrapper">
+                        <select id="filter-type">
+                            <option value="all">All Types</option>
+                            <option value="income">Income Only</option>
+                            <option value="expense">Expense Only</option>
+                        </select>
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="select-wrapper">
+                        <select id="filter-category">
+                            <option value="all">All Categories</option>
+                            <option value="Salary">Salary</option>
+                            <option value="Savings">Savings & Investments</option>
+                            <option value="Food">Food & Dining</option>
+                            <option value="Utilities">Utilities & Bills</option>
+                            <option value="Transport">Transport & Travel</option>
+                            <option value="Rent">Rent & Housing</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Healthcare">Healthcare</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+
+                    <!-- Sort -->
+                    <div class="select-wrapper">
+                        <select id="sort-by">
+                            <option value="date_desc">Newest First</option>
+                            <option value="date_asc">Oldest First</option>
+                            <option value="amount_desc">Highest Amount</option>
+                            <option value="amount_asc">Lowest Amount</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transaction Table / Container -->
+            <div class="table-container">
+                <table class="transaction-table" id="transaction-table">
+                    <thead>
+                        <tr>
+                            <th>Transaction</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th class="text-right">Amount</th>
+                            <th class="text-right">Balance</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-body">
+                        <!-- Loaded dynamically via JS -->
+                        <tr>
+                            <td colspan="6" class="table-loader">
+                                <div class="spinner"></div> Loading transactions...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div id="no-transactions" class="no-data-msg hidden">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <p>No transactions found matching your criteria.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Transaction Modal -->
+    <div id="transaction-modal" class="modal" aria-hidden="true" role="dialog">
+        <div class="modal-overlay" id="modal-overlay"></div>
+        <div class="modal-container">
+            <header class="modal-header">
+                <h3 id="modal-title">Add Transaction</h3>
+                <button id="modal-close-btn" class="modal-close" aria-label="Close modal">&times;</button>
+            </header>
+            <form id="transaction-form" class="modal-body">
+                <input type="hidden" id="trans-id" name="id">
+                
+                <div class="form-group">
+                    <label for="trans-title">Title</label>
+                    <input type="text" id="trans-title" required placeholder="e.g. Grocery shopping, Monthly salary">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="trans-amount">Amount (₹)</label>
+                        <input type="number" id="trans-amount" step="0.01" min="0.01" required placeholder="0.00">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="trans-type">Type</label>
+                        <select id="trans-type" required>
+                            <option value="expense">Expense</option>
+                            <option value="income">Income</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="trans-category">Category</label>
+                        <select id="trans-category" required>
+                            <option value="">Select Category</option>
+                            <option value="Salary">Salary</option>
+                            <option value="Savings">Savings & Investments</option>
+                            <option value="Food">Food & Dining</option>
+                            <option value="Utilities">Utilities & Bills</option>
+                            <option value="Transport">Transport & Travel</option>
+                            <option value="Rent">Rent & Housing</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Healthcare">Healthcare</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="trans-date">Date</label>
+                        <input type="date" id="trans-date" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="trans-account">Account</label>
+                        <select id="trans-account" required>
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="trans-payment-method">Payment Method</label>
+                        <select id="trans-payment-method" required>
+                            <option value="Cash">Cash</option>
+                            <option value="UPI">UPI</option>
+                            <option value="Card">Card</option>
+                            <option value="Net Banking">Net Banking</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="trans-tags">Tags (Optional, comma-separated)</label>
+                    <input type="text" id="trans-tags" placeholder="e.g. groceries, bill, online">
+                </div>
+
+                <div class="form-group">
+                    <label for="trans-notes">Notes (Optional)</label>
+                    <textarea id="trans-notes" rows="2" placeholder="Additional details..."></textarea>
+                </div>
+
+                <footer class="modal-footer">
+                    <button type="button" id="modal-cancel-btn" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" id="modal-submit-btn" class="btn btn-primary">Save Transaction</button>
+                </footer>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Account Modal -->
+    <div id="account-modal" class="modal" aria-hidden="true" role="dialog">
+        <div class="modal-overlay" id="account-modal-overlay"></div>
+        <div class="modal-container">
+            <header class="modal-header">
+                <h3 id="account-modal-title">Add Account</h3>
+                <button id="account-modal-close-btn" class="modal-close" aria-label="Close modal">&times;</button>
+            </header>
+            <form id="account-form" class="modal-body">
+                <input type="hidden" id="acct-id" name="id">
+                
+                <div class="form-group">
+                    <label for="acct-name">Account Name</label>
+                    <input type="text" id="acct-name" required placeholder="e.g. HDFC Bank, Wallet">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="acct-type">Account Type</label>
+                        <select id="acct-type" required>
+                            <option value="Cash">Cash</option>
+                            <option value="Bank">Bank</option>
+                            <option value="Savings Account">Savings Account</option>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Investment">Investment</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="acct-balance">Initial Balance (₹)</label>
+                        <input type="number" id="acct-balance" step="0.01" required placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="acct-color">Card Accent Color</label>
+                    <select id="acct-color" required>
+                        <option value="#6366f1">Indigo Glow</option>
+                        <option value="#10b981">Emerald Green</option>
+                        <option value="#ef4444">Rose Red</option>
+                        <option value="#f59e0b">Amber Orange</option>
+                        <option value="#06b6d4">Cyan Spark</option>
+                        <option value="#8b5cf6">Violet Neon</option>
+                        <option value="#ec4899">Hot Pink</option>
+                    </select>
+                </div>
+
+                <footer class="modal-footer">
+                    <button type="button" id="account-modal-cancel-btn" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Account</button>
+                </footer>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Savings Goal Modal -->
+    <div id="goal-modal" class="modal" aria-hidden="true" role="dialog">
+        <div class="modal-overlay" id="goal-modal-overlay"></div>
+        <div class="modal-container">
+            <header class="modal-header">
+                <h3 id="goal-modal-title">Add Savings Goal</h3>
+                <button id="goal-modal-close-btn" class="modal-close" aria-label="Close modal">&times;</button>
+            </header>
+            <form id="goal-form" class="modal-body">
+                <input type="hidden" id="goal-id" name="id">
+                
+                <div class="form-group">
+                    <label for="goal-name">Goal Name</label>
+                    <input type="text" id="goal-name" required placeholder="e.g. Buy a Laptop, New Car">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="goal-target">Target Amount (₹)</label>
+                        <input type="number" id="goal-target" min="1" required placeholder="0">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="goal-date">Target Date</label>
+                        <input type="date" id="goal-date" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="goal-emoji">Goal Emoji/Icon</label>
+                        <input type="text" id="goal-emoji" required placeholder="e.g. 🚗, 💻, ✈️" value="🚗">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="goal-saved">Already Saved (₹)</label>
+                        <input type="number" id="goal-saved" min="0" required placeholder="0.00" value="0.00">
+                    </div>
+                </div>
+
+                <footer class="modal-footer">
+                    <button type="button" id="goal-modal-cancel-btn" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Goal</button>
+                </footer>
+            </form>
+        </div>
+    </div>
+
+    <!-- Contribute to Savings Goal Modal -->
+    <div id="contribution-modal" class="modal" aria-hidden="true" role="dialog">
+        <div class="modal-overlay" id="contribution-modal-overlay"></div>
+        <div class="modal-container">
+            <header class="modal-header">
+                <h3>Contribute to Savings Goal</h3>
+                <button id="contrib-modal-close-btn" class="modal-close" aria-label="Close modal">&times;</button>
+            </header>
+            <form id="contribution-form" class="modal-body">
+                <input type="hidden" id="contrib-goal-id">
+                
+                <div class="form-group">
+                    <label>Goal Name</label>
+                    <div id="contrib-goal-name" style="font-size: 1.1rem; font-weight: 600; color: #fff; padding: 0.5rem 0;"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="contrib-account">Source Account</label>
+                        <select id="contrib-account" required>
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="contrib-amount">Amount to Transfer (₹)</label>
+                        <input type="number" id="contrib-amount" min="1" step="0.01" required placeholder="0.00">
+                    </div>
+                </div>
+
+                <footer class="modal-footer">
+                    <button type="button" id="contrib-modal-cancel-btn" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Transfer Funds</button>
+                </footer>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Script connection -->
+    <script src="script.js"></script>
+</body>
+</html>
